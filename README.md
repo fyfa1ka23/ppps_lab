@@ -56,3 +56,19 @@ classDiagram
     RegistryQueue ..> RegistryWindow : передає талон до вікна
     QueueError <|-- EmptyQueueError
     RegistryQueue ..> EmptyQueueError : викидає, якщо черга порожня
+
+## CI
+
+Для автоматичної перевірки коду та збірки контейнера налаштовано конвеєр безперервної інтеграції **GitHub Actions** (`.github/workflows/ci.yml`), який запускається при кожному `push` та `pull_request` у гілку `main`.
+
+### Структура конвеєра
+1. **`test`** — розгортає середовище Python 3.12, встановлює `pytest` і запускає модульні тести (`pytest -v`).
+2. **`build`** *(виконується лише за умови успішного завершення `test`)* — збирає Docker-образ із `Dockerfile` (із виключенням тестових та службових файлів через `.dockerignore`) і виконує тестовий запуск контейнера (`docker run --rm registry-queue-app`), перевіряючи ідентичність виводу з локальним запуском `python main.py`.
+
+### Локальна збірка та запуск у Docker
+```bash
+docker build -t registry-queue-app .
+docker run --rm registry-queue-app
+
+
+
